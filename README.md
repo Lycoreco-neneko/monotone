@@ -21,6 +21,7 @@
 - **文件**：只列出包含 MP3 / FLAC 的文件夹，点进文件夹后点击音频即播放。
 - **播放**：播放、暂停、上一首、下一首、拖动进度、播放队列、随机播放、顺序 / 列表循环 / 单曲循环。
 - **后台播放**：Media3 `MediaSessionService` 提供通知栏媒体控制和系统媒体按键；处理音频焦点、耳机拔出（audio becoming noisy）与本地唤醒锁。
+- **隐藏状态栏与禁用下拉（默认开启）**：在“设置 → 界面”中点击授权引导，并在系统“设置 → 无障碍”中启用“单色状态栏下拉拦截”服务。单色位于前台时，顶层不透明拦截层用界面背景覆盖系统状态栏并消费状态栏触摸：状态栏图标不可见，不能下拉或点击；关闭开关、切到其他应用或撤销无障碍服务后立即恢复系统状态栏。服务不读取屏幕内容、不执行手势或按键。
 - **设置**：重新扫描本地音乐、打开系统“主屏幕应用”设置、退出当前桌面（切回系统桌面）、关于与开源许可。
 - **桌面角色**：可由用户在系统界面中把单色设为默认主屏幕；应用不会、也不能在后台偷偷设置自己为默认桌面。v0.1 没有隐藏入口。
 - **隐私**：不申请 `INTERNET`、`ACCESS_NETWORK_STATE`，无广告、统计、遥测或云同步。详见 [隐私说明](docs/privacy.md)。
@@ -34,6 +35,7 @@
 - 不保存上次播放队列或播放位置；进程被系统回收后需要重新点歌。
 - 通知栏在 Android 13+ 需要用户授予通知权限；拒绝后播放服务仍可工作，但系统可能不在通知栏展示媒体控件。
 - 项目页面、许可全文按钮会调用外部浏览器打开网页；应用本身没有网络权限。
+- “禁用下拉状态栏”只在单色位于前台时生效，必须由用户在系统无障碍设置中启用对应服务；它不会拦截来电界面、系统对话框或电源菜单等系统强制界面。无障碍服务本身属于敏感权限，系统会显示标准风险提示。
 
 完整需求与设计见 [v0.1 需求与设计草案](docs/v0.1-spec.md)，真机验收记录见 [Qin2 验收记录](docs/qin2-acceptance.md)，版本变更见 [CHANGELOG](CHANGELOG.md)。
 
@@ -45,6 +47,7 @@
 - AndroidX Media3 ExoPlayer / MediaSession 1.9.5 负责解码、播放队列、音频焦点、后台播放和通知栏控制；
 - FLAC 使用 Media3 自带 FLAC 提取器 + Android 9 平台 FLAC 解码器，不打包额外 ffmpeg 或原生扩展；
 - 媒体库使用系统 `MediaStore`，不维护独立文件索引；
+- 状态栏拦截使用 `AccessibilityService` + `TYPE_ACCESSIBILITY_OVERLAY` 顶层窗口；配置 `canRetrieveWindowContent=false`，不调用读取节点、执行手势或按键的接口。普通 `TYPE_APPLICATION_OVERLAY` 位于状态栏窗口下方，已在 Qin2 上实测无法阻止下拉，因此没有保留普通悬浮窗方案；
 - 列表使用 AndroidX RecyclerView 1.4.0，核心工具使用 AndroidX Core KTX 1.17.0。
 
 ## 构建
@@ -80,6 +83,8 @@ adb -s Qin2SM1911005203 shell am start -n io.github.lycoreco_neneko.monotone/.Ma
 
 首次进入音乐或文件时会请求读取音频权限；首次进入播放页时，Android 13+ 会请求通知权限。也可以手动把测试音频放到 `/sdcard/Music/` 后重新扫描。
 
+“禁用下拉状态栏”默认开启，但首次使用需要在单色“设置 → 界面”中点击“启用‘单色状态栏下拉拦截’服务”，然后到系统“设置 → 无障碍 → 已下载的服务”中开启服务并确认系统提示。Android 9 实测路径见 [Qin2 验收记录](docs/qin2-acceptance.md)。
+
 ## 项目结构
 
 ```text
@@ -87,6 +92,7 @@ app/src/main/
 ├── AndroidManifest.xml
 ├── java/io/github/lycoreco_neneko/monotone/
 │   ├── MainActivity.kt              # 单色首页与六项菜单
+│   ├── MonoToneApp.kt               # 应用前后台生命周期与状态栏拦截层同步
 │   ├── PlaceholderActivity.kt       # 相机 / 录音 / 遥控占位页
 │   ├── LibraryActivity.kt           # 音乐、文件夹、文件列表共用页面
 │   ├── PlayerActivity.kt            # 播放页
@@ -95,6 +101,7 @@ app/src/main/
 │   ├── AboutActivity.kt / LicensesActivity.kt
 │   ├── data/                        # Track、MediaRepository
 │   ├── playback/                    # Media3 服务、控制器连接、媒体项
+│   ├── system/                      # 无障碍状态栏拦截服务与开关状态
 │   ├── ui/                          # 自定义电池视图、适配器、基础 Activity
 │   └── util/                        # 权限、主屏幕角色、文本格式化
 └── res/                             # 单色主题、布局、矢量图标、字符串

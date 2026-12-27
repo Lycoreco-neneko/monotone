@@ -2,7 +2,7 @@
 
 - 日期：2026-12-27
 - 应用：单色 v0.1.0（versionCode 1），调试构建，包名 `io.github.lycoreco_neneko.monotone`
-- 调试 APK：`MonoTone-v0.1.0-debug.apk`，SHA-256 `A114F63209813A74985A11FC2875918FE2C67367A2BE1CCF4CD6167C18A1CD6B`
+- 调试 APK：`MonoTone-v0.1.0-debug.apk`，SHA-256 `B8F53D078D2C3F7278FD9DBF3928DA21EC36D046D6CAFCABEBED74886E257995`
 - 单元测试：7 项通过，0 失败（`TrackFormatTest` 4 项、`QueueOrderTest` 3 项）
 - 发布状态：尚未生成签名密钥、配置 Actions Secrets、创建版本标签或 GitHub Release
 
@@ -40,14 +40,32 @@
 | 音频焦点 | 部分通过 | `dumpsys audio` 显示单色持有 GAIN 的媒体音频焦点（USAGE_MEDIA / CONTENT_TYPE_MUSIC）。启动系统音乐 `com.android.music` 播放后，单色自动暂停（state=2，position=20499ms），焦点栈顶为系统音乐；停止系统音乐后，从通知栏手动恢复成功并重新取得焦点。**未模拟真实来电或通话中断**。 |
 | 耳机拔出（becoming noisy） | 未实测 | 已启用 ExoPlayer `setHandleAudioBecomingNoisy(true)`，但 adb shell 无权限发送受保护的 `android.media.AUDIO_BECOMING_NOISY` 广播（SecurityException），也未实际拔出有线耳机。建议发布前人工插拔耳机确认自动暂停。 |
 | 字体、触控与无彩色回归 | 通过 | 576×1440 下截图主色仅为 `#080B0E` 背景、`#E3ECF7` 主前景、`#A9B8C8` 次要文字（另含系统状态栏白色）；首页行高约 64dp，播放按钮 56dp 高、其他按钮与标签至少 48dp；未使用渐变、阴影、彩色强调或卡片。截图见 [播放页](images/qin2-player.png)。 |
-| 最终 APK 不申请 INTERNET | 通过 | `aapt2 dump badging` 列出的权限为 READ_EXTERNAL_STORAGE（maxSdk 32）、READ_MEDIA_AUDIO、POST_NOTIFICATIONS、FOREGROUND_SERVICE、FOREGROUND_SERVICE_MEDIA_PLAYBACK、WAKE_LOCK，以及 AndroidX 自动添加的本地动态接收器签名权限；无 `INTERNET`、无 `ACCESS_NETWORK_STATE`。CI 与发布工作流也会再次检查。 |
+| 最终 APK 不申请 INTERNET | 通过 | `aapt2 dump badging` 列出的权限为 READ_EXTERNAL_STORAGE（maxSdk 32）、READ_MEDIA_AUDIO、POST_NOTIFICATIONS、FOREGROUND_SERVICE、FOREGROUND_SERVICE_MEDIA_PLAYBACK、WAKE_LOCK，以及 AndroidX 自动添加的本地动态接收器签名权限；无 `INTERNET`、无 `ACCESS_NETWORK_STATE`、无 `SYSTEM_ALERT_WINDOW`。无障碍服务只通过受 `BIND_ACCESSIBILITY_SERVICE` 保护的服务声明供系统绑定。CI 与发布工作流也会再次检查网络权限。 |
 | 空库、权限与错误反馈 | 通过 | 删除测试音频并刷新 MediaStore 后，MediaStore 查询为空，音乐页显示“没有找到 MP3 或 FLAC 文件…”，设置页摘要更新为 0 首；首次进入音乐时 Android 9 运行时权限弹窗正常，拒绝/永久拒绝分支提供授权或打开应用设置入口。 |
 | 版本分支与兼容范围 | 代码已实现，仅 Qin2 实测 | Android 13+ 的 READ_MEDIA_AUDIO、POST_NOTIFICATIONS 与通知权限请求路径已实现；当前没有 Android 13+ 真机，未执行该路径。v0.1 只承诺 Qin2 验收结果。 |
 | 许可证与发布资料 | 部分完成 | 根目录有 GPLv3 全文、README、CHANGELOG、隐私说明、许可页和发布工作流；**尚未生成发布密钥、配置 Secrets、打标签或发布 Release**。签名步骤见 [发布签名指南](release-signing.md)。 |
 
+## 新增功能复测：隐藏状态栏并禁用下拉
+
+需求：在设置中增加开关并默认开启；开启且服务可用时，单色位于前台时系统状态栏不显示，同时无法从状态栏下拉通知栏或点击状态栏；切到其他应用、关闭开关或撤销服务后恢复系统状态栏。
+
+| 检查项 | 结果 | 证据与说明 |
+|---|---|---|
+| 普通悬浮窗方案验证 | 不采用 | 仅授予 `SYSTEM_ALERT_WINDOW` 时，`TYPE_APPLICATION_OVERLAY` 窗口 mBaseLayer=121000，低于状态栏窗口 mBaseLayer=171000；从顶部下滑仍打开通知栏。该方案已从代码和权限清单移除。 |
+| 无障碍顶层拦截层 | 通过 | 启用“单色状态栏下拉拦截”后，`TYPE_ACCESSIBILITY_OVERLAY` 窗口 mBaseLayer=301000，高于状态栏的 171000；窗口 frame 为 `[0,0][576,59]`，与 Qin2 状态栏高度完全一致。系统状态栏窗口仍在底层，但被同色不透明层完全覆盖，用户不可见且无法交互。 |
+| 状态栏不可见 | 通过 | 单色位于前台时截图顶部 59px 共 33984 个像素全部为 `#080B0E`，与界面背景一致，无系统状态栏图标；首页自绘的时间、日期、电池仍在 y=112 以下正常显示。 |
+| 无法下拉或点击状态栏 | 通过 | 从 y=20 下滑到 y=1100 后焦点仍为单色 Activity，通知栏没有打开；从应用内容区下滑同样不会打开通知栏；应用内部按钮（返回、设置开关）触摸正常。 |
+| 应用进入后台后恢复 | 通过 | 按 Home 回到多亲桌面后，拦截窗口从 `dumpsys window windows` 消失；桌面截图顶部恢复系统状态栏图标，下滑可打开通知栏。重新打开单色后拦截层自动恢复。 |
+| 锁屏与解锁 | 通过 | 单色前台时熄屏，拦截窗口移除；唤醒后的锁屏界面显示系统状态栏（顶部不再是纯 `#080B0E`）。解锁回到单色设置页后，拦截层自动恢复且焦点仍在单色。 |
+| 开关关闭/重新开启 | 通过 | 关闭开关后拦截窗口立即移除，截图顶部重新出现白色系统状态栏图标，下拉打开通知栏；再次开启后窗口立即恢复、状态栏重新不可见，无需重复授权。 |
+| 撤销无障碍服务后的降级 | 通过 | 通过系统设置停用无障碍服务（测试时用 adb 写入系统设置值模拟）后，拦截层自动移除，系统状态栏恢复可见且可下拉；重新启用服务后拦截层自动恢复。 |
+| 授权引导与默认状态 | 通过 | 新版本首次打开设置页时开关默认“开启”，摘要提示尚未启用服务并显示“启用‘单色状态栏下拉拦截’服务”入口；点击后进入系统无障碍页，可看到服务“单色状态栏下拉拦截”。启用时系统显示标准无障碍风险确认框，确认后返回设置页摘要更新为“已开启 · 单色位于前台时隐藏状态栏并禁用下拉”。 |
+| 无障碍权限范围 | 已限制 | 服务配置 `canRetrieveWindowContent=false`；`onAccessibilityEvent` 为空实现；不调用手势、按键或全局操作接口；不读取或保存屏幕内容。服务只在单色前台且开关开启时创建顶层窗口，窗口使用与界面相同的深色不透明背景并消费状态栏区域触摸。 |
+| 已知边界 | 需了解 | 仅拦截用户触摸并隐藏状态栏视觉；来电、闹钟、系统对话框、电源菜单等系统强制界面不受影响，也未尝试屏蔽。无障碍服务需要用户手动保持启用，系统会显示标准风险提示。 |
+
 ## 结论与待办
 
-Qin2 上 v0.1 的首页、占位页、本地扫描、MP3 / FLAC 播放、后台播放、通知控制、队列、循环、随机、拖动进度、桌面角色切换与主要权限行为已通过验证。
+Qin2 上 v0.1 的首页、占位页、本地扫描、MP3 / FLAC 播放、后台播放、通知控制、队列、循环、随机、拖动进度、桌面角色切换与主要权限行为已通过验证；新增的“单色前台时隐藏状态栏并禁用下拉”也已按用户确认的无障碍顶层拦截方案通过真机复测。
 
 公开发布前仍需：
 

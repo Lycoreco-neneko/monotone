@@ -81,6 +81,7 @@
     <!-- 设置 -->
     <string name="settings_title">设置</string>
     <string name="settings_section_library">本地音乐</string>
+    <string name="settings_section_interface">界面</string>
     <string name="settings_section_home">桌面</string>
     <string name="settings_section_about">关于</string>
     <string name="settings_rescan">重新扫描本地音乐</string>
@@ -92,6 +93,20 @@
     <string name="settings_exit_home_summary">切回系统桌面或其他主屏幕应用</string>
     <string name="settings_about">关于单色</string>
     <string name="settings_about_summary">版本 %1$s · 开源许可与项目主页</string>
+    <string name="settings_block_status_bar">禁用下拉状态栏</string>
+    <string name="settings_block_status_bar_on">已开启 · 单色位于前台时隐藏状态栏并禁用下拉</string>
+    <string name="settings_block_status_bar_off">已关闭 · 状态栏正常显示，可以下拉</string>
+    <string name="settings_block_status_bar_need_service">已开启，但尚未启用“单色状态栏下拉拦截”无障碍服务</string>
+    <string name="settings_accessibility_service">启用“单色状态栏下拉拦截”服务</string>
+    <string name="settings_accessibility_summary">在系统设置 → 无障碍中开启；不读取屏幕内容，切到后台时自动恢复状态栏</string>
+    <string name="settings_accessibility_unavailable">无法打开系统无障碍设置，请手动进入“设置 → 无障碍”。</string>
+    <string name="status_bar_guard_window_title">单色状态栏下拉拦截层</string>
+    <string name="status_bar_guard_enabled_toast">已开启：单色位于前台时将隐藏状态栏并禁用下拉</string>
+    <string name="status_bar_guard_disabled_toast">已关闭：状态栏恢复显示，可以正常下拉</string>
+    <string name="status_bar_guard_service_needed_toast">请在系统无障碍设置中启用“单色状态栏下拉拦截”服务</string>
+    <string name="status_bar_guard_service_label">单色状态栏下拉拦截</string>
+    <string name="status_bar_guard_accessibility_summary">单色前台时隐藏状态栏并禁用下拉（不读取屏幕内容）</string>
+    <string name="status_bar_guard_accessibility_description">仅用于在单色位于前台时显示顶层不透明拦截层，覆盖并拦截状态栏，使其不可见且无法下拉或点击。不读取屏幕内容，不执行手势或按键操作；切到其他应用时自动移除拦截层并恢复状态栏。</string>
     <string name="settings_rescan_started">正在重新扫描本地音乐…</string>
     <string name="settings_rescan_done">扫描完成，共找到 %1$d 首歌曲。</string>
     <string name="settings_rescan_failed">扫描失败，请重试。</string>

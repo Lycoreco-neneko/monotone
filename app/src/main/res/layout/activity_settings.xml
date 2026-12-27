@@ -50,6 +50,28 @@
                 android:layout_marginTop="20dp"
                 android:paddingStart="4dp"
                 android:paddingBottom="6dp"
+                android:text="@string/settings_section_interface" />
+
+            <LinearLayout
+                android:id="@+id/status_bar_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <LinearLayout
+                android:id="@+id/accessibility_service_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <TextView
+                style="@style/Text.Small"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:paddingStart="4dp"
+                android:paddingBottom="6dp"
                 android:text="@string/settings_section_home" />
 
             <LinearLayout
