@@ -59,11 +59,23 @@
                 android:orientation="vertical" />
 
             <LinearLayout
+                android:id="@+id/navigation_block_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <LinearLayout
                 android:id="@+id/accessibility_service_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/animation_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
 
             <TextView
                 style="@style/Text.Small"

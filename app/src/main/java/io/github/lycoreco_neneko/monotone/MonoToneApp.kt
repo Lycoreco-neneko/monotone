@@ -3,7 +3,7 @@ package io.github.lycoreco_neneko.monotone
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
-import io.github.lycoreco_neneko.monotone.system.StatusBarGuard
+import io.github.lycoreco_neneko.monotone.system.SystemUiGuard
 
 /**
  * 跟踪应用级前台状态，让状态栏拦截层只在本应用的界面可见时存在。
@@ -20,16 +20,16 @@ class MonoToneApp : Application(), Application.ActivityLifecycleCallbacks {
     override fun onActivityStarted(activity: Activity) {
         startedActivities += 1
         if (startedActivities == 1) {
-            StatusBarGuard.onAppForeground(this)
+            SystemUiGuard.onAppForeground(this)
         } else {
-            StatusBarGuard.sync(this)
+            SystemUiGuard.sync(this)
         }
     }
 
     override fun onActivityStopped(activity: Activity) {
         startedActivities = (startedActivities - 1).coerceAtLeast(0)
         if (startedActivities == 0) {
-            StatusBarGuard.onAppBackground(this)
+            SystemUiGuard.onAppBackground(this)
         }
     }
 

@@ -2,7 +2,7 @@
 
 本文说明如何为单色生成**新的专用发布密钥**，以及如何把它配置到 GitHub Actions。密钥和密码只保存在本机与 GitHub Actions Secrets，不进入仓库、Issue、聊天记录或构建日志。
 
-> 当前状态：发布密钥尚未生成，Actions Secrets 尚未配置，也尚未创建 `v0.1.0` 标签或 GitHub Release。请由仓库所有者在本机执行以下步骤。
+> 当前状态：发布密钥尚未生成，Actions Secrets 尚未配置，也尚未创建 `v0.1.1` 标签或 GitHub Release。请由仓库所有者在本机执行以下步骤。
 
 ## 1. 生成专用密钥
 
@@ -74,28 +74,28 @@ $base64 | & $gh secret set MONOTONE_KEYSTORE_BASE64 --repo $repo
 
 - 真机验收记录见 [Qin2 验收记录](qin2-acceptance.md)。
 - 确认工作树干净：`git status --short` 应无输出。
-- 确认 `app/build.gradle.kts` 中的 `versionName` 为 `0.1.0`，且存在 `.github/release-notes-v0.1.0.md`。
+- 确认 `app/build.gradle.kts` 中的 `versionName` 为 `0.1.1`，且存在 `.github/release-notes-v0.1.1.md`。
 - 确认 `.jks` 没有被 Git 跟踪：`git ls-files | Select-String '\.jks$'` 应无输出。
 
 ## 5. 打标签触发自动发布
 
 ```powershell
-git tag -a v0.1.0 -m "单色 v0.1.0"
-git push origin v0.1.0
+git tag -a v0.1.1 -m "单色 v0.1.1"
+git push origin v0.1.1
 ```
 
 发布工作流会：
 
-1. 校验标签 `v0.1.0` 与应用 `versionName` 一致；
+1. 校验标签 `v0.1.1` 与应用 `versionName` 一致；
 2. 在 Ubuntu Runner 上解码临时密钥库并构建签名 release APK（构建后删除临时密钥库文件）；
 3. 运行单元测试，并用 `apksigner verify --verbose --print-certs` 校验签名；
 4. 检查最终 APK 不申请 `INTERNET`；
-5. 生成 `monotone-v0.1.0.apk` 与 `SHA256SUMS.txt`，创建 GitHub Release。
+5. 生成 `monotone-v0.1.1.apk` 与 `SHA256SUMS.txt`，创建 GitHub Release。
 
 在 GitHub 的 **Actions → Release** 页面确认构建成功，在 **Releases** 页面下载 APK 并核对校验和：
 
 ```powershell
-Get-FileHash .\monotone-v0.1.0.apk -Algorithm SHA256
+Get-FileHash .\monotone-v0.1.1.apk -Algorithm SHA256
 ```
 
 本地如需用同一把密钥构建 release（可选），先把四个环境变量设在当前进程，再执行 `.\gradlew.bat assembleRelease`：

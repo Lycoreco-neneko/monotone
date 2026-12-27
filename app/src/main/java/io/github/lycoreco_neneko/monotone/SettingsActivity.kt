@@ -14,7 +14,8 @@ import io.github.lycoreco_neneko.monotone.data.MediaRepository
 import io.github.lycoreco_neneko.monotone.databinding.ActivitySettingsBinding
 import io.github.lycoreco_neneko.monotone.databinding.ViewSettingRowBinding
 import io.github.lycoreco_neneko.monotone.databinding.ViewSettingToggleRowBinding
-import io.github.lycoreco_neneko.monotone.system.StatusBarGuard
+import io.github.lycoreco_neneko.monotone.system.SystemUiGuard
+import io.github.lycoreco_neneko.monotone.ui.AppearancePreferences
 import io.github.lycoreco_neneko.monotone.ui.BaseActivity
 import io.github.lycoreco_neneko.monotone.ui.configure
 import io.github.lycoreco_neneko.monotone.util.HomeRole
@@ -25,6 +26,8 @@ class SettingsActivity : BaseActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var rescanRow: ViewSettingRowBinding
     private lateinit var statusBarRow: ViewSettingToggleRowBinding
+    private lateinit var navigationBlockRow: ViewSettingToggleRowBinding
+    private lateinit var animationRow: ViewSettingToggleRowBinding
     private lateinit var accessibilityServiceRow: ViewSettingRowBinding
     private lateinit var aboutRow: ViewSettingRowBinding
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -34,6 +37,10 @@ class SettingsActivity : BaseActivity() {
     private var destroyed = false
     private val statusBarSwitchListener =
         CompoundButton.OnCheckedChangeListener { _, isChecked -> onStatusBarBlockToggled(isChecked) }
+    private val navigationSwitchListener =
+        CompoundButton.OnCheckedChangeListener { _, isChecked -> onNavigationBlockToggled(isChecked) }
+    private val animationSwitchListener =
+        CompoundButton.OnCheckedChangeListener { _, isChecked -> onInAppAnimationsToggled(isChecked) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,22 +54,32 @@ class SettingsActivity : BaseActivity() {
             summary = getString(R.string.settings_rescan_unknown),
         ) { onRescanRequested() }
 
-        statusBarRow = ViewSettingToggleRowBinding.inflate(
-            layoutInflater,
-            binding.statusBarContainer,
-            false,
+        statusBarRow = addToggleRow(
+            container = binding.statusBarContainer,
+            titleRes = R.string.settings_block_status_bar,
+            checked = SystemUiGuard.isStatusBarBlockEnabled(this),
+            listener = statusBarSwitchListener,
         )
-        statusBarRow.rowTitle.setText(R.string.settings_block_status_bar)
-        statusBarRow.rowSwitch.isChecked = StatusBarGuard.isBlockEnabled(this)
-        statusBarRow.rowSwitch.setOnCheckedChangeListener(statusBarSwitchListener)
-        statusBarRow.root.setOnClickListener { statusBarRow.rowSwitch.toggle() }
-        binding.statusBarContainer.addView(statusBarRow.root)
+
+        navigationBlockRow = addToggleRow(
+            container = binding.navigationBlockContainer,
+            titleRes = R.string.settings_block_navigation,
+            checked = SystemUiGuard.isNavigationBlockEnabled(this),
+            listener = navigationSwitchListener,
+        )
 
         accessibilityServiceRow = addRow(
             container = binding.accessibilityServiceContainer,
             titleRes = R.string.settings_accessibility_service,
             summary = getString(R.string.settings_accessibility_summary),
         ) { openAccessibilitySettings() }
+
+        animationRow = addToggleRow(
+            container = binding.animationContainer,
+            titleRes = R.string.settings_in_app_animations,
+            checked = AppearancePreferences.areInAppAnimationsEnabled(this),
+            listener = animationSwitchListener,
+        )
 
         addRow(
             container = binding.homeSettingsContainer,
@@ -105,10 +122,25 @@ class SettingsActivity : BaseActivity() {
         return row
     }
 
+    private fun addToggleRow(
+        container: LinearLayout,
+        @StringRes titleRes: Int,
+        checked: Boolean,
+        listener: CompoundButton.OnCheckedChangeListener,
+    ): ViewSettingToggleRowBinding {
+        val row = ViewSettingToggleRowBinding.inflate(layoutInflater, container, false)
+        row.rowTitle.setText(titleRes)
+        row.rowSwitch.isChecked = checked
+        row.rowSwitch.setOnCheckedChangeListener(listener)
+        row.root.setOnClickListener { row.rowSwitch.toggle() }
+        container.addView(row.root)
+        return row
+    }
+
     override fun onResume() {
         super.onResume()
         refreshSummaries()
-        refreshStatusBarGuardUi()
+        refreshInterfaceSettings()
         if (pendingRescanAfterPermission && PermissionHelper.hasAudioPermission(this)) {
             pendingRescanAfterPermission = false
             startRescan()
@@ -141,48 +173,114 @@ class SettingsActivity : BaseActivity() {
         )
     }
 
-    private fun refreshStatusBarGuardUi() {
-        val enabled = StatusBarGuard.isBlockEnabled(this)
-        val serviceEnabled = StatusBarGuard.isAccessibilityServiceEnabled(this)
-        if (statusBarRow.rowSwitch.isChecked != enabled) {
-            statusBarRow.rowSwitch.setOnCheckedChangeListener(null)
-            statusBarRow.rowSwitch.isChecked = enabled
-            statusBarRow.rowSwitch.setOnCheckedChangeListener(statusBarSwitchListener)
-        }
-        val summaryRes = when {
-            !enabled -> R.string.settings_block_status_bar_off
+    private fun refreshInterfaceSettings() {
+        val statusBarEnabled = SystemUiGuard.isStatusBarBlockEnabled(this)
+        val navigationEnabled = SystemUiGuard.isNavigationBlockEnabled(this)
+        val fullScreenGestureMode = SystemUiGuard.isFullScreenGestureMode(this)
+        val animationsEnabled = AppearancePreferences.areInAppAnimationsEnabled(this)
+        syncSwitch(statusBarRow, statusBarEnabled, statusBarSwitchListener)
+        syncSwitch(navigationBlockRow, navigationEnabled, navigationSwitchListener)
+        syncSwitch(animationRow, animationsEnabled, animationSwitchListener)
+
+        val serviceEnabled = SystemUiGuard.isAccessibilityServiceEnabled(this)
+        val statusBarSummary = when {
+            !statusBarEnabled -> R.string.settings_block_status_bar_off
             serviceEnabled -> R.string.settings_block_status_bar_on
             else -> R.string.settings_block_status_bar_need_service
         }
-        statusBarRow.rowSummary.setText(summaryRes)
-        statusBarRow.root.contentDescription =
-            getString(R.string.settings_block_status_bar) + "，" + getString(summaryRes)
+        val navigationSummary = when {
+            !navigationEnabled -> R.string.settings_block_navigation_off
+            fullScreenGestureMode -> R.string.settings_block_navigation_gesture_mode
+            serviceEnabled -> R.string.settings_block_navigation_on
+            else -> R.string.settings_block_navigation_need_service
+        }
+        val animationSummary = if (animationsEnabled) {
+            R.string.settings_in_app_animations_on
+        } else {
+            R.string.settings_in_app_animations_off
+        }
+        updateToggleRow(statusBarRow, R.string.settings_block_status_bar, statusBarSummary)
+        updateToggleRow(navigationBlockRow, R.string.settings_block_navigation, navigationSummary)
+        updateToggleRow(animationRow, R.string.settings_in_app_animations, animationSummary)
+
         binding.accessibilityServiceContainer.visibility =
-            if (enabled && !serviceEnabled) View.VISIBLE else View.GONE
+            if ((statusBarEnabled || navigationEnabled) && !serviceEnabled) View.VISIBLE else View.GONE
         accessibilityServiceRow.root.contentDescription =
             getString(R.string.settings_accessibility_service) + "，" +
                 getString(R.string.settings_accessibility_summary)
-        StatusBarGuard.sync(this)
+        SystemUiGuard.sync(this)
+    }
+
+    private fun syncSwitch(
+        row: ViewSettingToggleRowBinding,
+        checked: Boolean,
+        listener: CompoundButton.OnCheckedChangeListener,
+    ) {
+        if (row.rowSwitch.isChecked == checked) return
+        row.rowSwitch.setOnCheckedChangeListener(null)
+        row.rowSwitch.isChecked = checked
+        row.rowSwitch.setOnCheckedChangeListener(listener)
+    }
+
+    private fun updateToggleRow(
+        row: ViewSettingToggleRowBinding,
+        @StringRes titleRes: Int,
+        @StringRes summaryRes: Int,
+    ) {
+        row.rowSummary.setText(summaryRes)
+        row.root.contentDescription =
+            getString(titleRes) + "，" + getString(summaryRes)
     }
 
     private fun onStatusBarBlockToggled(enabled: Boolean) {
-        StatusBarGuard.setBlockEnabled(this, enabled)
-        refreshStatusBarGuardUi()
-        if (enabled && !StatusBarGuard.isAccessibilityServiceEnabled(this)) {
+        SystemUiGuard.setStatusBarBlockEnabled(this, enabled)
+        refreshInterfaceSettings()
+        handleGuardToggleResult(
+            enabled = enabled,
+            enabledToast = R.string.status_bar_guard_enabled_toast,
+            disabledToast = R.string.status_bar_guard_disabled_toast,
+        )
+    }
+
+    private fun onNavigationBlockToggled(enabled: Boolean) {
+        SystemUiGuard.setNavigationBlockEnabled(this, enabled)
+        refreshInterfaceSettings()
+        if (enabled && SystemUiGuard.isFullScreenGestureMode(this)) {
+            Toast.makeText(this, R.string.settings_block_navigation_gesture_mode, Toast.LENGTH_LONG).show()
+        } else {
+            handleGuardToggleResult(
+                enabled = enabled,
+                enabledToast = R.string.navigation_guard_enabled_toast,
+                disabledToast = R.string.navigation_guard_disabled_toast,
+            )
+        }
+    }
+
+    private fun handleGuardToggleResult(
+        enabled: Boolean,
+        @StringRes enabledToast: Int,
+        @StringRes disabledToast: Int,
+    ) {
+        if (enabled && !SystemUiGuard.isAccessibilityServiceEnabled(this)) {
             Toast.makeText(this, R.string.status_bar_guard_service_needed_toast, Toast.LENGTH_LONG).show()
             openAccessibilitySettings()
         } else {
             Toast.makeText(
                 this,
-                if (enabled) R.string.status_bar_guard_enabled_toast else R.string.status_bar_guard_disabled_toast,
+                if (enabled) enabledToast else disabledToast,
                 Toast.LENGTH_SHORT,
             ).show()
         }
     }
 
+    private fun onInAppAnimationsToggled(enabled: Boolean) {
+        AppearancePreferences.setInAppAnimationsEnabled(this, enabled)
+        refreshInterfaceSettings()
+    }
+
     private fun openAccessibilitySettings() {
         try {
-            startActivity(StatusBarGuard.accessibilitySettingsIntent())
+            startActivity(SystemUiGuard.accessibilitySettingsIntent())
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(this, R.string.settings_accessibility_unavailable, Toast.LENGTH_LONG).show()
         } catch (_: SecurityException) {
