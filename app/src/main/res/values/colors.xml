@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mono_bg">#080B0E</color>
+    <color name="mono_fg">#E3ECF7</color>
+    <color name="mono_fg_secondary">#A9B8C8</color>
+    <color name="mono_on_primary">#080B0E</color>
+    <color name="mono_pressed">#E3ECF7</color>
+    <color name="mono_pressed_secondary">#A9B8C8</color>
+    <color name="mono_disabled_fg">#61E3ECF7</color>
+    <color name="mono_disabled_secondary">#61A9B8C8</color>
+    <color name="mono_seek_inactive">#46515E</color>
+    <color name="mono_panel">#141A20</color>
+    <color name="ic_launcher_background">#080B0E</color>
+</resources>

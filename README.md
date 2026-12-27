@@ -1,36 +1,117 @@
 # 单色 · MonoTone
 
-一款为 Android 9 及以上设计的极简单色 MP3 / FLAC 本地音乐播放器与桌面启动器。
+一款为 Android 9 及以上设计的极简单色本地 MP3 / FLAC 音乐播放器与桌面启动器。
 
-项目目标设备为多亲 Qin2（5.05 英寸，1440×576，Android Go 9）。界面参考早期嵌入式 MP3 固件的单色主菜单：黑底、冷白前景、单色图标、左侧单列入口、低信息密度。
+项目目标设备为多亲 Qin2（约 5.05 英寸、1440×576、Android Go 9、2GB 级低内存）。界面参考早期嵌入式 MP3 固件的单色主菜单：黑底、冷白前景、单色图标、左侧单列入口、低信息密度。名称、图标与界面素材均为原创，不使用原帖应用的名称、图标、截图或代码。
 
-> 当前处于 v0.1 开发阶段：已完成需求与视觉规范，正在搭建 Android 项目骨架。尚未提供可用的音乐播放功能。
+> **v0.1.0 状态**：源码与调试构建已通过编译、7 项单元测试和 Qin2 真机主要验收；逐项证据及未覆盖项见 [Qin2 验收记录](docs/qin2-acceptance.md)。相机、录音、遥控是**占位项**，点击只显示“暂未开放，后续版本提供”。
+>
+> 发布签名密钥、Actions Secrets 与 GitHub Release 尚未配置；按 [发布签名指南](docs/release-signing.md) 完成后推送 `v0.1.0` 标签即可自动生成签名 APK 并发布。
 
-## v0.1 目标
+## 界面
 
-- 本地 MP3 / FLAC 播放，后台播放与通知栏控制；
-- 六项首页菜单：音乐、相机、录音、遥控、文件、设置；
-- 第一版实现音乐、文件、设置；相机、录音、遥控保留菜单外观，点击显示“暂未开放，后续版本提供”；
-- 可由用户在系统设置中选择为默认桌面，并随时切回系统桌面；
-- 不申请 `INTERNET` 权限，不接广告、统计或遥测；
-- 隐藏入口留到后续版本。
+| 首页（Qin2 实机） | 播放页（Qin2 实机） |
+|---|---|
+| ![单色首页](docs/images/qin2-home.png) | ![播放页](docs/images/qin2-player.png) |
 
-## 兼容范围
+## v0.1 功能
 
-- 代码按 Android 9 及以上设计，`minSdk = 28`；
-- v0.1 只在多亲 Qin2 真机上承诺验收通过。
+- **首页**：固定顺序的六项菜单——音乐、相机、录音、遥控、文件、设置；左上状态区显示标题、时间、日期和单色电池图标。
+- **音乐**：扫描并列出设备上的本地 MP3 / FLAC；可按歌曲或文件夹浏览，显示标题、歌手、专辑、时长等 MediaStore 元数据。
+- **文件**：只列出包含 MP3 / FLAC 的文件夹，点进文件夹后点击音频即播放。
+- **播放**：播放、暂停、上一首、下一首、拖动进度、播放队列、随机播放、顺序 / 列表循环 / 单曲循环。
+- **后台播放**：Media3 `MediaSessionService` 提供通知栏媒体控制和系统媒体按键；处理音频焦点、耳机拔出（audio becoming noisy）与本地唤醒锁。
+- **设置**：重新扫描本地音乐、打开系统“主屏幕应用”设置、退出当前桌面（切回系统桌面）、关于与开源许可。
+- **桌面角色**：可由用户在系统界面中把单色设为默认主屏幕；应用不会、也不能在后台偷偷设置自己为默认桌面。v0.1 没有隐藏入口。
+- **隐私**：不申请 `INTERNET`、`ACCESS_NETWORK_STATE`，无广告、统计、遥测或云同步。详见 [隐私说明](docs/privacy.md)。
+
+### 已知限制
+
+- 仅支持 MP3、FLAC 两种本地格式；不承诺冷门编码、多声道或极端高规格 FLAC。
+- v0.1 只承诺在多亲 Qin2（Android 9，API 28）真机上验收通过；其他 Android 9+ 机型未逐一验证。
+- 相机、录音、遥控尚未实现，只是外观一致的占位入口，不申请对应权限。
+- 不包含在线音乐、视频、下载、歌词、均衡器、音效、投屏、彩色封面或云同步。
+- 不保存上次播放队列或播放位置；进程被系统回收后需要重新点歌。
+- 通知栏在 Android 13+ 需要用户授予通知权限；拒绝后播放服务仍可工作，但系统可能不在通知栏展示媒体控件。
+- 项目页面、许可全文按钮会调用外部浏览器打开网页；应用本身没有网络权限。
+
+完整需求与设计见 [v0.1 需求与设计草案](docs/v0.1-spec.md)，真机验收记录见 [Qin2 验收记录](docs/qin2-acceptance.md)，版本变更见 [CHANGELOG](CHANGELOG.md)。
 
 ## 技术方案
 
-- Kotlin，AGP 9 内置 Kotlin 支持；
-- 轻量 XML Views / ViewBinding，不使用 Compose；
-- AndroidX Media3 ExoPlayer（计划用于播放）；
-- 媒体库优先使用 `MediaStore`，按 Android 版本适配权限。
+- Kotlin，AGP 9.5.3 内置 Kotlin 支持，Gradle Wrapper 9.8.0；
+- `minSdk = 28`，`compileSdk = 37`，`targetSdk = 37`；
+- 轻量 XML Views + ViewBinding，不使用 Compose、AppCompat 或 Material Components；
+- AndroidX Media3 ExoPlayer / MediaSession 1.9.5 负责解码、播放队列、音频焦点、后台播放和通知栏控制；
+- FLAC 使用 Media3 自带 FLAC 提取器 + Android 9 平台 FLAC 解码器，不打包额外 ffmpeg 或原生扩展；
+- 媒体库使用系统 `MediaStore`，不维护独立文件索引；
+- 列表使用 AndroidX RecyclerView 1.4.0，核心工具使用 AndroidX Core KTX 1.17.0。
 
-具体范围、视觉令牌和验收标准见 [v0.1 需求与设计草案](docs/v0.1-spec.md)。
+## 构建
+
+前置条件：
+
+- JDK 17 或更新版本（本地验证使用 JDK 25）；
+- Android SDK Platform 37 与 Build-Tools 36.0.0（更高版本通常也可）；
+- 设置 `ANDROID_HOME`，或在仓库根目录创建被 `.gitignore` 忽略的 `local.properties`：
+
+```properties
+sdk.dir=C\:\\English\\Sdk
+```
+
+Windows：
+
+```powershell
+.\gradlew.bat testDebugUnitTest assembleDebug
+```
+
+Linux / macOS：
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+```
+
+调试 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。安装到已授权调试的 Qin2：
+
+```powershell
+adb -s Qin2SM1911005203 install -r app\build\outputs\apk\debug\app-debug.apk
+adb -s Qin2SM1911005203 shell am start -n io.github.lycoreco_neneko.monotone/.MainActivity
+```
+
+首次进入音乐或文件时会请求读取音频权限；首次进入播放页时，Android 13+ 会请求通知权限。也可以手动把测试音频放到 `/sdcard/Music/` 后重新扫描。
+
+## 项目结构
+
+```text
+app/src/main/
+├── AndroidManifest.xml
+├── java/io/github/lycoreco_neneko/monotone/
+│   ├── MainActivity.kt              # 单色首页与六项菜单
+│   ├── PlaceholderActivity.kt       # 相机 / 录音 / 遥控占位页
+│   ├── LibraryActivity.kt           # 音乐、文件夹、文件列表共用页面
+│   ├── PlayerActivity.kt            # 播放页
+│   ├── QueueActivity.kt             # 播放队列
+│   ├── SettingsActivity.kt          # 重新扫描、主屏幕设置、关于
+│   ├── AboutActivity.kt / LicensesActivity.kt
+│   ├── data/                        # Track、MediaRepository
+│   ├── playback/                    # Media3 服务、控制器连接、媒体项
+│   ├── ui/                          # 自定义电池视图、适配器、基础 Activity
+│   └── util/                        # 权限、主屏幕角色、文本格式化
+└── res/                             # 单色主题、布局、矢量图标、字符串
+```
+
+单元测试位于 `app/src/test/`，当前覆盖时长格式化、MP3 / FLAC 筛选、文件夹路径提取等纯 Kotlin 规则。
+
+## 自动构建与发布
+
+- [CI 工作流](.github/workflows/ci.yml)：每次推送到 `main` 或提交 Pull Request 时运行单元测试、构建调试 APK、检查最终 APK 不含 `INTERNET` 权限，并上传调试 APK 与测试报告。
+- [发布工作流](.github/workflows/release.yml)：推送形如 `v0.1.0` 的语义化标签时，使用 GitHub Actions Secrets 中的发布密钥构建签名 release APK，校验签名与权限，生成 SHA-256 校验和并发布到 GitHub Releases。
+- 仓库不保存签名密钥或密码。如何生成专用发布密钥、配置 Secrets 和打标签见 [发布签名指南](docs/release-signing.md)。
 
 ## 许可
 
-本项目采用 [GNU General Public License v3.0 only](LICENSE)（SPDX：`GPL-3.0-only`）。
+本项目代码采用 [GNU General Public License v3.0 only](LICENSE)（SPDX：`GPL-3.0-only`）。发布 APK 对应的完整源码通过版本标签提供。
 
-本项目与多亲、原帖作者及 Google 均无隶属关系。名称、图标与界面素材均为原创，不使用原应用素材。
+第三方组件保留各自许可证：AndroidX Media3 / ExoPlayer、AndroidX Core / RecyclerView、Kotlin 标准库采用 Apache License 2.0。应用内“设置 → 关于单色 → 开源许可”也会列出这些组件。
+
+本项目与多亲、原帖作者及 Google 均无隶属关系。

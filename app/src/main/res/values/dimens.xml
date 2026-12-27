@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding_h">20dp</dimen>
+    <dimen name="screen_padding_top">14dp</dimen>
+    <dimen name="screen_padding_bottom">20dp</dimen>
+    <dimen name="menu_row_height">64dp</dimen>
+    <dimen name="menu_icon_size">28dp</dimen>
+    <dimen name="menu_icon_text_gap">12dp</dimen>
+    <dimen name="menu_vertical_gap">4dp</dimen>
+    <dimen name="header_min_height">56dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="list_row_min_height">56dp</dimen>
+    <dimen name="title_size">22sp</dimen>
+    <dimen name="menu_text_size">19sp</dimen>
+    <dimen name="body_size">15sp</dimen>
+    <dimen name="secondary_size">13sp</dimen>
+    <dimen name="small_size">12sp</dimen>
+</resources>

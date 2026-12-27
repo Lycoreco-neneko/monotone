@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">单色</string>
+    <string name="app_name_full">单色 · MonoTone</string>
+
+    <!-- 首页 -->
+    <string name="menu_music">音乐</string>
+    <string name="menu_camera">相机</string>
+    <string name="menu_recorder">录音</string>
+    <string name="menu_remote">遥控</string>
+    <string name="menu_files">文件</string>
+    <string name="menu_settings">设置</string>
+
+    <!-- 通用 -->
+    <string name="back">返回</string>
+    <string name="loading_library">正在扫描本地音乐…</string>
+    <string name="permission_title">需要读取本地音频</string>
+    <string name="permission_audio_message">单色需要读取设备上的 MP3 / FLAC 文件，才能建立本地音乐库。不会上传任何文件。</string>
+    <string name="permission_grant">授予权限</string>
+    <string name="permission_open_settings">打开应用设置</string>
+    <string name="permission_denied">未授予音频读取权限，无法扫描本地音乐。</string>
+    <string name="empty_library">没有找到 MP3 或 FLAC 文件。\n请先把音乐复制到设备的 Music 文件夹，再重新扫描。</string>
+    <string name="empty_folder">这个文件夹里没有可播放的音频。</string>
+    <string name="scan_failed">扫描本地音乐失败，请稍后重试。</string>
+    <string name="unknown_title">未知标题</string>
+    <string name="unknown_artist">未知歌手</string>
+    <string name="unknown_album">未知专辑</string>
+    <string name="unknown_folder">未知文件夹</string>
+
+    <!-- 占位页 -->
+    <string name="placeholder_message">暂未开放，后续版本提供</string>
+    <string name="placeholder_camera_detail">v0.1 保留相机入口，但暂不提供拍照功能。</string>
+    <string name="placeholder_recorder_detail">v0.1 保留录音入口，但暂不提供录音功能。</string>
+    <string name="placeholder_remote_detail">v0.1 保留遥控入口，但暂不提供遥控功能。</string>
+
+    <!-- 音乐库 -->
+    <string name="library_title">音乐</string>
+    <string name="files_title">文件</string>
+    <string name="tab_songs">歌曲</string>
+    <string name="tab_folders">文件夹</string>
+    <string name="scan_again">重新扫描</string>
+    <string name="shuffle_all">随机播放</string>
+    <string name="folder_count">%1$d 首</string>
+    <string name="folder_total">共 %1$d 个文件夹 · %2$d 首</string>
+    <string name="folder_row_subtitle">%1$d 首 · %2$s</string>
+    <string name="track_count">共 %1$d 首</string>
+    <string name="queue_count">队列中共 %1$d 首</string>
+    <string name="mode_status">%1$s · %2$s</string>
+    <string name="shuffle_all_started">已开启随机播放</string>
+    <string name="track_accessibility">%1$s，歌手 %2$s，专辑 %3$s</string>
+    <string name="folder_accessibility">文件夹 %1$s，%2$d 首歌曲</string>
+    <string name="queue_accessibility">第 %1$d 首，%2$s，%3$s</string>
+    <string name="now_playing_badge">正在播放</string>
+
+    <!-- 播放器 -->
+    <string name="player_title">正在播放</string>
+    <string name="play">播放</string>
+    <string name="pause">暂停</string>
+    <string name="previous">上一首</string>
+    <string name="next">下一首</string>
+    <string name="queue">播放队列</string>
+    <string name="shuffle">随机播放</string>
+    <string name="repeat_mode">循环模式：%1$s</string>
+    <string name="repeat_off">顺序播放</string>
+    <string name="repeat_all">列表循环</string>
+    <string name="repeat_one">单曲循环</string>
+    <string name="shuffle_on">随机：开</string>
+    <string name="shuffle_off">随机：关</string>
+    <string name="seek_forward">快进 10 秒</string>
+    <string name="seek_back">后退 10 秒</string>
+    <string name="playback_failed">播放失败，可能是不支持的文件或文件已不可用。</string>
+    <string name="connecting_player">正在连接播放器…</string>
+    <string name="nothing_playing">当前没有正在播放的歌曲</string>
+    <string name="duration_unknown">--:--</string>
+    <string name="elapsed">%1$s / %2$s</string>
+
+    <!-- 队列 -->
+    <string name="queue_title">播放队列</string>
+    <string name="queue_empty">播放队列是空的。</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_section_library">本地音乐</string>
+    <string name="settings_section_home">桌面</string>
+    <string name="settings_section_about">关于</string>
+    <string name="settings_rescan">重新扫描本地音乐</string>
+    <string name="settings_rescan_summary">当前已收录 %1$d 首歌曲</string>
+    <string name="settings_rescan_unknown">重新读取设备上的 MP3 / FLAC 文件</string>
+    <string name="settings_home_settings">系统主屏幕应用设置</string>
+    <string name="settings_home_settings_summary">由你决定是否把单色设为默认桌面</string>
+    <string name="settings_exit_home">退出当前桌面</string>
+    <string name="settings_exit_home_summary">切回系统桌面或其他主屏幕应用</string>
+    <string name="settings_about">关于单色</string>
+    <string name="settings_about_summary">版本 %1$s · 开源许可与项目主页</string>
+    <string name="settings_rescan_started">正在重新扫描本地音乐…</string>
+    <string name="settings_rescan_done">扫描完成，共找到 %1$d 首歌曲。</string>
+    <string name="settings_rescan_failed">扫描失败，请重试。</string>
+    <string name="home_settings_unavailable">无法打开系统主屏幕设置，请手动进入系统设置。</string>
+    <string name="exit_home_instructions">请在系统的主屏幕应用设置中选择其他桌面，例如系统桌面。单色不会替你更改默认桌面。</string>
+    <string name="exit_home_not_default">单色当前不是默认桌面。你可以返回系统桌面，或在此选择默认主屏幕应用。</string>
+    <string name="default_home_detected">单色当前是默认桌面。</string>
+
+    <!-- 关于与许可 -->
+    <string name="about_title">关于单色</string>
+    <string name="about_tagline">极简单色本地音乐播放器与桌面启动器</string>
+    <string name="about_version">版本 %1$s（%2$d）</string>
+    <string name="about_license">本项目采用 GNU General Public License v3.0 only（GPL-3.0-only）。</string>
+    <string name="about_source">源码与问题反馈</string>
+    <string name="about_homepage">项目主页：github.com/Lycoreco-neneko/monotone</string>
+    <string name="about_no_affiliation">单色与多亲、Google 及其他项目作者均无隶属关系。名称、图标与界面素材为原创。</string>
+    <string name="about_licenses">开源许可</string>
+    <string name="licenses_title">开源许可</string>
+    <string name="licenses_intro">单色使用以下开源组件。各组件的版权与许可归其原作者所有。</string>
+    <string name="license_gpl_notice">单色本身以 GPL-3.0-only 发布。完整许可全文随仓库根目录 LICENSE 提供，发布 APK 对应源码位于项目标签页。</string>
+    <string name="license_media3">AndroidX Media3 / ExoPlayer · Apache License 2.0</string>
+    <string name="license_androidx">AndroidX Core / RecyclerView · Apache License 2.0</string>
+    <string name="license_kotlin">Kotlin 标准库 · Apache License 2.0</string>
+    <string name="license_other">AndroidX、Media3 及其传递依赖各自保留原有许可。详情可在对应项目的 Maven 元数据中查看。</string>
+    <string name="license_apache_url">https://www.apache.org/licenses/LICENSE-2.0</string>
+    <string name="license_gpl_url">https://www.gnu.org/licenses/gpl-3.0.html</string>
+    <string name="license_gpl_full">查看 GPL-3.0 许可全文</string>
+    <string name="license_apache_full">查看 Apache-2.0 许可全文</string>
+    <string name="project_url">https://github.com/Lycoreco-neneko/monotone</string>
+    <string name="browser_unavailable">没有可以打开网页的浏览器。</string>
+    <string name="about_mark">单色</string>
+
+    <!-- 通知 -->
+    <string name="notification_channel_name">播放控制</string>
+    <string name="notification_channel_description">显示当前歌曲与播放控制按钮</string>
+    <string name="notification_no_title">单色正在播放</string>
+
+    <!-- 无障碍 -->
+    <string name="cd_battery">电量 %1$d%%</string>
+    <string name="cd_app_icon">%1$s图标</string>
+    <string name="cd_current_time">当前时间 %1$s，%2$s</string>
+</resources>

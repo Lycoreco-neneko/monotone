@@ -26,3 +26,6 @@ Thumbs.db
 .research/
 .tooling/
 .gradle-user/
+
+# Locally built delivery copies (rebuild with Gradle)
+dist/

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MonoTone" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/mono_bg</item>
+        <item name="android:colorBackground">@color/mono_bg</item>
+        <item name="android:colorForeground">@color/mono_fg</item>
+        <item name="android:colorAccent">@color/mono_fg</item>
+        <item name="android:textColorPrimary">@color/mono_fg</item>
+        <item name="android:textColorSecondary">@color/mono_fg_secondary</item>
+        <item name="android:statusBarColor">@color/mono_bg</item>
+        <item name="android:navigationBarColor">@color/mono_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowContentTransitions">false</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowSharedElementsUseOverlay">false</item>
+    </style>
+
+    <style name="Text.Title" parent="">
+        <item name="android:textSize">@dimen/title_size</item>
+        <item name="android:textColor">@color/mono_fg</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Text.PageTitle" parent="">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">@color/mono_fg</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Text.Body" parent="">
+        <item name="android:textSize">@dimen/body_size</item>
+        <item name="android:textColor">@color/mono_fg</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <style name="Text.Secondary" parent="">
+        <item name="android:textSize">@dimen/secondary_size</item>
+        <item name="android:textColor">@color/mono_fg_secondary</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <style name="Text.Small" parent="">
+        <item name="android:textSize">@dimen/small_size</item>
+        <item name="android:textColor">@color/mono_fg_secondary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Widget.IconButton" parent="">
+        <item name="android:layout_width">@dimen/touch_target</item>
+        <item name="android:layout_height">@dimen/touch_target</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:background">@drawable/item_background</item>
+        <item name="android:tint">@color/item_foreground</item>
+    </style>
+
+    <style name="Widget.PrimaryButton" parent="">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:background">@drawable/action_button_background</item>
+        <item name="android:textColor">@color/mono_on_primary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center_vertical|center_horizontal</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+    </style>
+
+    <style name="Widget.SecondaryButton" parent="">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:background">@drawable/secondary_button_background</item>
+        <item name="android:textColor">@color/item_foreground</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:gravity">center_vertical|center_horizontal</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+    </style>
+</resources>
